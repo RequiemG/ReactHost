@@ -1,0 +1,10 @@
+[
+  {
+    "name": "remoteProduct",
+    "entry": "http://localhost:3001/mf-manifest.json"
+  },
+  {
+    "name": "remoteOrder",
+    "entry": "http://localhost:3002/mf-manifest.json"
+  }
+]

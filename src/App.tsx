@@ -1,5 +1,5 @@
-import {BrowserRouter, Link, Route, Routes, useNavigate, useParams} from 'react-router';
-import {Component, Suspense, useState} from 'react';
+import {BrowserRouter, Link, NavLink, Route, Routes, useNavigate, useParams} from 'react-router';
+import {Component, Fragment, Suspense, useState} from 'react';
 import type {PropsWithChildren} from 'react';
 import {remotePage} from './federation';
 import type {RuntimePage} from './federation';
@@ -76,6 +76,17 @@ function AppRoutes({initialPages}: {initialPages: RuntimePage[]}) {
                     <Link to="/products">商品</Link>{' '}
                     <Link to="/orders">订单</Link>{' '}
                     <Link to="/remotes">远程页面管理</Link>
+                    {pages.map((page) => {
+                        const path = getPagePath(page);
+                        if (!path || path === '/products' || path === '/orders') {
+                            return null;
+                        }
+                        return (
+                            <Fragment key={page.config.name}>
+                                {' '}<NavLink to={path}>{page.config.name}</NavLink>
+                            </Fragment>
+                        );
+                    })}
                 </nav>
             </header>
 

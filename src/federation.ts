@@ -9,6 +9,7 @@ type Go2AnotherPageProps = {
 type RemotePageProps = {
     'remoteProduct/Page': Go2AnotherPageProps;
     'remoteOrder/Page': Go2AnotherPageProps;
+    'remote/FormPreview': Go2AnotherPageProps;
 };
 
 

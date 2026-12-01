@@ -6,5 +6,10 @@
   {
     "name": "remoteOrder",
     "entry": "http://localhost:3002/mf-manifest.json"
+  },
+  {
+    "name": "remote",
+    "entry": "http://10.162.2.21:3001/remoteEntry.js",
+    "entryGlobalName": "remote"
   }
 ]

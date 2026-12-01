@@ -5,6 +5,7 @@ import {remotePage} from './federation';
 
 const ProductsPage = remotePage('remoteProduct/Page'); // 这个products要和json文件的一致，RemotePageProps这里限制了
 const OrdersPage = remotePage('remoteOrder/Page'); // 要和json文件的一致，RemotePageProps这里限制了
+const FormPreview = remotePage('remote/FormPreview');
 
 // const OrdersPage = remotePage('orders/Page');
 
@@ -70,6 +71,11 @@ function AppRoutes() {
                                        <OrdersPage onGo2AnotherPage={() => navigate('/products')}/>
                                    </RemoteBoundary>
                                }/>
+                        <Route path="remote"
+                               element={<RemoteBoundary key="remote">
+                                   <FormPreview/>
+                               </RemoteBoundary>}
+                        />
                         <Route path="*" element={<NotFoundPage/>}/>
                     </Routes>
                 </Suspense>

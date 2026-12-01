@@ -11,8 +11,8 @@ const root = createRoot(container);
 
 async function start() {
     try {
-        await registerRuntimeRemotes();
-        root.render(<App />);
+        const initialPages = await registerRuntimeRemotes();
+        root.render(<App initialPages={initialPages} />);
     } catch (error) {
         console.error(error);
         root.render(<p role="alert">Host 无法读取 Remote 配置。</p>);

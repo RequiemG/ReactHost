@@ -1,10 +1,21 @@
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
+import { fileURLToPath } from 'node:url';
+import { createRemotesMiddleware } from './server/remotes';
 
 // Docs: https://rsbuild.rs/config/
 export default defineConfig({
-  server: { port: 3000, strictPort: true },
+  server: {
+    port: 3000,
+    strictPort: true,
+    setup({ server }) {
+      const configPath = process.env.REMOTE_CONFIG_PATH ?? fileURLToPath(
+        new URL('./public/remotes.json', import.meta.url),
+      );
+      server.middlewares.use(createRemotesMiddleware(configPath));
+    },
+  },
   plugins: [
     pluginReact(),
     pluginModuleFederation({

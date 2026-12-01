@@ -1,17 +1,11 @@
 import { loadRemote, registerRemotes } from '@module-federation/enhanced/runtime';
 import { lazy } from 'react';
 import type { ComponentType } from 'react';
+import type { RemoteConfig } from './remoteConfig';
 
 type Go2AnotherPageProps = {
     onGo2AnotherPage?: () => void;
 };
-
-type RemotePageProps = {
-    'remoteProduct/Page': Go2AnotherPageProps;
-    'remoteOrder/Page': Go2AnotherPageProps;
-    'remote/FormPreview': Go2AnotherPageProps;
-};
-
 
 export async function registerRuntimeRemotes() {
     const response = await fetch('/remotes.json', { cache: 'no-cache' });
@@ -19,14 +13,45 @@ export async function registerRuntimeRemotes() {
         throw new Error(`无法读取 Remote 配置（HTTP ${response.status}）`);
     }
 
-    const remotes: Parameters<typeof registerRemotes>[0] = await response.json();
-    registerRemotes(remotes);
+    const remotes: RemoteConfig[] = await response.json();
+    registerRemotes(remotes.map(toFederationRemote));
+    return remotes.map(toRuntimePage);
 }
 
-export function remotePage<Id extends keyof RemotePageProps>(id: Id) {
+function toFederationRemote({ name, entry, entryGlobalName }: RemoteConfig) {
+    return { name, entry, ...(entryGlobalName && { entryGlobalName }) };
+}
+
+function toRuntimePage(config: RemoteConfig) {
+    const { name, exposedModule } = config;
+    const Component = exposedModule
+        ? remotePage(exposedModule === '.' ? name : `${name}/${exposedModule}`)
+        : undefined;
+    return { config, Component };
+}
+
+export type RuntimePage = ReturnType<typeof toRuntimePage>;
+
+export async function addRuntimeRemote(config: RemoteConfig): Promise<RuntimePage> {
+    const response = await fetch('/api/remotes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config),
+    });
+    if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.message ?? `无法保存远程页面（HTTP ${response.status}）`);
+    }
+
+    const saved: RemoteConfig = await response.json();
+    registerRemotes([toFederationRemote(saved)]);
+    return toRuntimePage(saved);
+}
+
+export function remotePage(id: string) {
     return lazy(async () => {
         const module = await loadRemote<{
-            default: ComponentType<RemotePageProps[Id]>;
+            default: ComponentType<Go2AnotherPageProps>;
         }>(id);
 
         if (!module?.default) {
